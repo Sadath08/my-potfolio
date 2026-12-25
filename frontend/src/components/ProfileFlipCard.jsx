@@ -13,7 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { resolveAssetUrl } from '../services/api'
-import { buildMailtoHref } from '../constants'
+import { buildMailtoHref, DEFAULT_PROFILE_IMAGE } from '../constants'
 
 const STACK_ROWS = [
   { label: 'AI', icon: BrainCircuit, items: 'PyTorch · LLMs · RAG' },
@@ -53,7 +53,7 @@ export function ProfileFlipCard({ profile }) {
     }
   }
 
-  const profileImg = resolveAssetUrl(profile?.profile_image_url)
+  const profileImg = resolveAssetUrl(profile?.profile_image_url) || DEFAULT_PROFILE_IMAGE
   const mailtoHref = buildMailtoHref(profile?.email)
 
   const stats = [

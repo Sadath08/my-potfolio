@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowDown, ArrowRight, Download, Github, Globe, Linkedin, Mail, MapPin, Phone } from 'lucide-react'
+import { ArrowDown, ArrowRight, Download, Github, Globe, Linkedin, Mail, Phone } from 'lucide-react'
 import { api } from '../services/api'
 import { buildMailtoHref, ROTATING_TITLES } from '../constants'
 import { InteractiveDotGrid } from './InteractiveDotGrid'
@@ -94,11 +94,10 @@ export function HeroSection({ profile, resume, theme = 'dark' }) {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-glass)] backdrop-blur-md mb-8"
+              className="inline-flex items-center px-3.5 py-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-glass)] backdrop-blur-md mb-8"
             >
-              <MapPin className="w-3.5 h-3.5 text-[var(--accent-cyan)]" />
-              <span className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                {profile?.availability_text || profile?.location || 'Mysuru, Karnataka, India'}
+              <span className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                {profile?.availability_text || 'INDIA'}
               </span>
             </motion.div>
 

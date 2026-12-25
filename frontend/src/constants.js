@@ -30,6 +30,8 @@ export const CERTIFICATION_KINDS = [
   'competition',
 ]
 
+export const DEFAULT_PROFILE_IMAGE = '/profile.png'
+
 export const ROTATING_TITLES = [
   'AI Engineer',
   'Full-Stack Developer',

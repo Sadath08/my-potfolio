@@ -37,7 +37,8 @@ SYED_PROFILE = {
         'Computer Science graduate and AI Engineer with hands-on experience in artificial '
         'intelligence, full-stack development, and database management.'
     ),
-    'availability_text': 'AI Engineer · Mysuru, Karnataka, India',
+    'availability_text': 'INDIA',
+    'profile_image_url': '/profile.png',
     'about_intro': (
         'Computer Science graduate and AI Engineer with hands-on experience in artificial '
         'intelligence, full-stack development, and database management. Experienced in building '

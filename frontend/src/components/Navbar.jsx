@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion'
 import { Mail, Menu, Moon, Sun, X, Lock } from 'lucide-react'
-import { buildMailtoHref } from '../constants'
+import { buildMailtoHref, DEFAULT_PROFILE_IMAGE } from '../constants'
 import { resolveAssetUrl } from '../services/api'
 
 const NAV_ITEMS = [
@@ -54,12 +54,6 @@ export function Navbar({ profile, sections, theme, toggleTheme }) {
 
   const displayName =
     profile?.name && !profile.name.startsWith('[') ? profile.name : 'Portfolio'
-  const monogram = displayName
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('') || 'P'
 
   return (
     <>
@@ -84,18 +78,11 @@ export function Navbar({ profile, sections, theme, toggleTheme }) {
             aria-label="Home"
           >
             <div className="w-9 h-9 rounded-lg overflow-hidden border border-[var(--border-strong)] bg-[var(--surface)] flex items-center justify-center font-display font-bold text-sm text-[var(--text)] group-hover:border-[var(--accent)] transition-colors">
-              {profile?.profile_image_url ? (
-                <img
-                  src={resolveAssetUrl(profile.profile_image_url)}
-                  alt={displayName}
-                  className="w-full h-full object-cover object-top"
-                />
-              ) : (
-                <>
-                  {monogram}
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--accent-cyan)] ml-0.5 mt-2" />
-                </>
-              )}
+              <img
+                src={resolveAssetUrl(profile?.profile_image_url) || DEFAULT_PROFILE_IMAGE}
+                alt={displayName}
+                className="w-full h-full object-cover object-top"
+              />
             </div>
             <span className="font-display font-semibold text-[0.95rem] tracking-tight hidden sm:inline">
               {displayName}
