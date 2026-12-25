@@ -15,7 +15,14 @@ from app.services.seed import ensure_default_data, ensure_env_admin
 
 
 def create_app(config_class=Config) -> Flask:
-    app = Flask(__name__, instance_relative_config=True)
+    import os
+    import tempfile
+    if os.environ.get('VERCEL'):
+        instance_dir = Path(tempfile.gettempdir()) / 'portfolio_instance'
+        instance_dir.mkdir(parents=True, exist_ok=True)
+        app = Flask(__name__, instance_path=str(instance_dir), instance_relative_config=True)
+    else:
+        app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_class)
 
     # Ensure instance and upload directories exist

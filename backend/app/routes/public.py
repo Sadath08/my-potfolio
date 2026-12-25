@@ -63,6 +63,18 @@ def get_portfolio():
         .all()
     )
     resume = Resume.query.filter_by(is_published=True).order_by(Resume.uploaded_at.desc()).first()
+    resume_payload = resume.to_dict(include_private=False) if resume else None
+    if not resume_payload:
+        bundled = Path(current_app.config.get('BUNDLED_RESUME_PATH', ''))
+        if bundled.is_file():
+            resume_payload = {
+                'id': 0,
+                'original_filename': 'Syed_Sadath_Khadri_CV.pdf',
+                'file_size': bundled.stat().st_size,
+                'notes': '',
+                'is_published': True,
+                'uploaded_at': None,
+            }
 
     return jsonify({
         'profile': profile.to_dict() if profile else None,
@@ -73,7 +85,7 @@ def get_portfolio():
         'education': [e.to_dict() for e in education],
         'certifications': [c.to_dict() for c in certifications],
         'publications': [p.to_dict() for p in publications],
-        'resume': resume.to_dict(include_private=False) if resume else None,
+        'resume': resume_payload,
     })
 
 
@@ -118,27 +130,51 @@ def get_project_detail(slug: str):
 @public_bp.get('/api/resume')
 def get_public_resume():
     resume = Resume.query.filter_by(is_published=True).order_by(Resume.uploaded_at.desc()).first()
-    return jsonify({'resume': resume.to_dict(include_private=False) if resume else None})
+    if resume:
+        return jsonify({'resume': resume.to_dict(include_private=False)})
+    bundled = Path(current_app.config.get('BUNDLED_RESUME_PATH', ''))
+    if bundled.is_file():
+        return jsonify({
+            'resume': {
+                'id': 0,
+                'original_filename': 'Syed_Sadath_Khadri_CV.pdf',
+                'file_size': bundled.stat().st_size,
+                'notes': '',
+                'is_published': True,
+                'uploaded_at': None,
+            }
+        })
+    return jsonify({'resume': None})
 
 
 @public_bp.get('/api/resume/download')
 def download_public_resume():
-    resume = Resume.query.filter_by(is_published=True).order_by(Resume.uploaded_at.desc()).first()
-    if not resume:
-        return jsonify({'error': 'No published resume available.'}), 404
-    resumes_dir = Path(current_app.config['UPLOAD_FOLDER']) / 'resumes'
-    if not (resumes_dir / resume.stored_filename).is_file():
-        return jsonify({'error': 'Resume file missing on server.'}), 404
     as_inline = request.args.get('view', '').lower() in ('1', 'true', 'inline')
-    resp = send_from_directory(
-        str(resumes_dir),
-        resume.stored_filename,
-        mimetype='application/pdf',
-        as_attachment=not as_inline,
-        download_name=resume.original_filename or 'resume.pdf',
-    )
-    resp.headers['Cache-Control'] = 'private, no-store'
-    return resp
+    resume = Resume.query.filter_by(is_published=True).order_by(Resume.uploaded_at.desc()).first()
+    if resume:
+        resumes_dir = Path(current_app.config['UPLOAD_FOLDER']) / 'resumes'
+        if (resumes_dir / resume.stored_filename).is_file():
+            resp = send_from_directory(
+                str(resumes_dir),
+                resume.stored_filename,
+                mimetype='application/pdf',
+                as_attachment=not as_inline,
+                download_name=resume.original_filename or 'resume.pdf',
+            )
+            resp.headers['Cache-Control'] = 'private, no-store'
+            return resp
+    bundled = Path(current_app.config.get('BUNDLED_RESUME_PATH', ''))
+    if bundled.is_file():
+        resp = send_from_directory(
+            str(bundled.parent),
+            bundled.name,
+            mimetype='application/pdf',
+            as_attachment=not as_inline,
+            download_name='Syed_Sadath_Khadri_CV.pdf',
+        )
+        resp.headers['Cache-Control'] = 'private, no-store'
+        return resp
+    return jsonify({'error': 'No published resume available.'}), 404
 
 
 @public_bp.get('/api/uploads/<folder>/<filename>')
@@ -147,12 +183,18 @@ def serve_public_upload(folder: str, filename: str):
         return jsonify({'error': 'Access denied.'}), 403
     if '/' in filename or '\\' in filename or '..' in filename:
         return jsonify({'error': 'Invalid filename.'}), 400
-    target_dir = Path(current_app.config['UPLOAD_FOLDER']) / folder
-    if not (target_dir / filename).is_file():
-        return jsonify({'error': 'File not found.'}), 404
-    resp = send_from_directory(str(target_dir), filename)
-    resp.headers['Cache-Control'] = 'public, max-age=604800, immutable'
-    return resp
+    for root in (
+        current_app.config['UPLOAD_FOLDER'],
+        current_app.config.get('STATIC_UPLOAD_FOLDER'),
+    ):
+        if not root:
+            continue
+        target_dir = Path(root) / folder
+        if (target_dir / filename).is_file():
+            resp = send_from_directory(str(target_dir), filename)
+            resp.headers['Cache-Control'] = 'public, max-age=604800, immutable'
+            return resp
+    return jsonify({'error': 'File not found.'}), 404
 
 
 @public_bp.post('/api/contact')
