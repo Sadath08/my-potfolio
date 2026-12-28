@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Upload, X, Loader2, FileText } from 'lucide-react'
+import { Eye, EyeOff, Upload, X, Loader2, FileText } from 'lucide-react'
 import { api, resolveAssetUrl } from '../../services/api'
 import { useToast } from '../Toast'
 
@@ -165,5 +165,27 @@ export function StatusPill({ active, activeLabel = 'Published', inactiveLabel = 
     >
       {active ? activeLabel : inactiveLabel}
     </span>
+  )
+}
+
+export function PasswordInput({ className = '', ...props }) {
+  const [visible, setVisible] = useState(false)
+  return (
+    <div className="relative">
+      <input
+        {...props}
+        type={visible ? 'text' : 'password'}
+        className={`input-field pr-11 ${className}`}
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((v) => !v)}
+        aria-label={visible ? 'Hide value' : 'Show value'}
+        title={visible ? 'Hide' : 'Show'}
+        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+      >
+        {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+      </button>
+    </div>
   )
 }

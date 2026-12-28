@@ -3,7 +3,7 @@ import { useOutletContext } from 'react-router-dom'
 import { KeyRound, Save, ShieldCheck, Trash2 } from 'lucide-react'
 import { api } from '../../services/api'
 import { useToast } from '../../components/Toast'
-import { AdminFileUpload, FieldLabel } from '../../components/admin/AdminFields'
+import { AdminFileUpload, FieldLabel, PasswordInput } from '../../components/admin/AdminFields'
 
 export function AdminProfile() {
   const { notify } = useToast()
@@ -276,11 +276,11 @@ export function AdminProfile() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <FieldLabel required>Current Password</FieldLabel>
-            <input type="password" required value={pw.current_password} onChange={(e) => setPw({ ...pw, current_password: e.target.value })} className="input-field" />
+            <PasswordInput required value={pw.current_password} onChange={(e) => setPw({ ...pw, current_password: e.target.value })} />
           </div>
           <div>
             <FieldLabel required>New Password (min 8 chars)</FieldLabel>
-            <input type="password" required minLength={8} value={pw.new_password} onChange={(e) => setPw({ ...pw, new_password: e.target.value })} className="input-field" />
+            <PasswordInput required minLength={8} value={pw.new_password} onChange={(e) => setPw({ ...pw, new_password: e.target.value })} />
           </div>
         </div>
         <button type="submit" className="btn-secondary py-2 px-5 text-sm">
@@ -312,19 +312,16 @@ export function AdminProfile() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <FieldLabel required>Current Password</FieldLabel>
-            <input
-              type="password"
+            <PasswordInput
               required
               value={pinForm.current_password}
               onChange={(e) => setPinForm({ ...pinForm, current_password: e.target.value })}
-              className="input-field"
               placeholder="Confirm your password"
             />
           </div>
           <div>
             <FieldLabel required>{admin?.has_pin ? 'New PIN (4–8 digits)' : 'Create PIN (4–8 digits)'}</FieldLabel>
-            <input
-              type="password"
+            <PasswordInput
               inputMode="numeric"
               pattern="\d{4,8}"
               maxLength={8}
@@ -333,7 +330,7 @@ export function AdminProfile() {
               onChange={(e) =>
                 setPinForm({ ...pinForm, pin: e.target.value.replace(/\D/g, '') })
               }
-              className="input-field tracking-[0.35em] font-mono-tech"
+              className="tracking-[0.35em] font-mono-tech"
               placeholder="e.g. 2468"
             />
           </div>

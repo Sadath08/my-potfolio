@@ -4,6 +4,7 @@ import { ArrowLeft, KeyRound, Lock, ShieldCheck, AlertCircle } from 'lucide-reac
 import { api } from '../../services/api'
 import { useToast } from '../../components/Toast'
 import { useDocumentMeta } from '../../hooks/useApp'
+import { PasswordInput } from '../../components/admin/AdminFields'
 
 export function AdminLoginPage({ onAuthenticated }) {
   const navigate = useNavigate()
@@ -126,15 +127,13 @@ export function AdminLoginPage({ onAuthenticated }) {
               >
                 Password
               </label>
-              <input
+              <PasswordInput
                 id="admin-password"
-                type="password"
                 required
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="input-field"
               />
             </div>
 
@@ -147,9 +146,8 @@ export function AdminLoginPage({ onAuthenticated }) {
                   <KeyRound className="w-3.5 h-3.5 text-[var(--accent-cyan)]" />
                   Portal Security PIN
                 </label>
-                <input
+                <PasswordInput
                   id="admin-pin"
-                  type="password"
                   inputMode="numeric"
                   pattern="\d{4,8}"
                   maxLength={8}
@@ -157,7 +155,7 @@ export function AdminLoginPage({ onAuthenticated }) {
                   value={pin}
                   onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
                   placeholder="4–8 digit PIN"
-                  className="input-field tracking-[0.35em] font-mono-tech"
+                  className="tracking-[0.35em] font-mono-tech"
                 />
               </div>
             )}
