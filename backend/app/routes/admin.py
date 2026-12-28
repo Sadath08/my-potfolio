@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from pathlib import Path
 from flask import Blueprint, jsonify, request, send_from_directory, current_app
 from app.extensions import db
@@ -23,6 +24,7 @@ from app.utils.validators import (
     safe_int,
 )
 from app.utils.uploads import save_uploaded_file, remove_uploaded_file
+from app.services.mailer import send_admin_reply_email, smtp_configured
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/api/admin')
 
@@ -650,7 +652,42 @@ def list_messages():
     if status in ('unread', 'read', 'replied', 'archived'):
         query = query.filter_by(status=status)
     rows = query.order_by(ContactMessage.created_at.desc()).all()
-    return jsonify({'messages': [m.to_dict() for m in rows]})
+    return jsonify({
+        'messages': [m.to_dict() for m in rows],
+        'email_configured': smtp_configured(),
+    })
+
+
+@admin_bp.post('/messages/<int:msg_id>/reply')
+@require_admin
+def reply_to_message(msg_id: int):
+    msg = db.get_or_404(ContactMessage, msg_id)
+    reply_text = clean_str((request.get_json(silent=True) or {}).get('reply_text'), 5000)
+    if len(reply_text) < 2:
+        return jsonify({'error': 'Please enter a reply message.'}), 400
+
+    profile = Profile.query.first()
+    sender_name = profile.name if profile and profile.name else 'Syed Sadath Khadri'
+    owner_email = profile.email if profile and profile.email else ''
+
+    emailed, email_error = send_admin_reply_email(msg, reply_text, sender_name, owner_email)
+
+    msg.reply_text = reply_text
+    msg.replied_at = datetime.now(timezone.utc)
+    msg.status = 'replied'
+    db.session.commit()
+
+    notice = (
+        f'Reply sent to {msg.email} and saved in inbox.'
+        if emailed
+        else 'Reply saved in inbox. Configure SMTP in environment variables to send emails directly.'
+    )
+    return jsonify({
+        'message_item': msg.to_dict(),
+        'emailed': emailed,
+        'email_error': email_error if not emailed else None,
+        'message': notice,
+    })
 
 
 @admin_bp.put('/messages/<int:msg_id>')

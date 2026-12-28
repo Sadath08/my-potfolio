@@ -157,5 +157,7 @@ export const api = {
     request(`/api/admin/messages${status ? `?status=${encodeURIComponent(status)}` : ''}`),
   updateMessageStatus: (id, status) =>
     request(`/api/admin/messages/${id}`, { method: 'PUT', body: { status } }),
+  replyToMessage: (id, reply_text) =>
+    request(`/api/admin/messages/${id}/reply`, { method: 'POST', body: { reply_text } }),
   deleteMessage: (id) => request(`/api/admin/messages/${id}`, { method: 'DELETE' }),
 }

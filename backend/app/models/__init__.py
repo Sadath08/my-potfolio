@@ -413,6 +413,9 @@ class ContactMessage(db.Model):
     subject = db.Column(db.String(200), nullable=False)
     message = db.Column(db.Text, nullable=False)
     status = db.Column(db.String(30), nullable=False, default='unread', index=True)
+    email_notified = db.Column(db.Boolean, nullable=False, default=False)
+    reply_text = db.Column(db.Text, nullable=True)
+    replied_at = db.Column(db.DateTime(timezone=True), nullable=True)
     ip_hash = db.Column(db.String(64), nullable=True)
     user_agent = db.Column(db.String(260), nullable=True)
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
@@ -425,5 +428,8 @@ class ContactMessage(db.Model):
             'subject': self.subject,
             'message': self.message,
             'status': self.status,
+            'email_notified': bool(self.email_notified),
+            'reply_text': self.reply_text or '',
+            'replied_at': self.replied_at.isoformat() if self.replied_at else None,
             'created_at': self.created_at.isoformat() if self.created_at else None,
         }

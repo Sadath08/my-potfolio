@@ -132,3 +132,12 @@ def _ensure_sqlite_columns() -> None:
         if 'pin_hash' not in cols:
             db.session.execute(text("ALTER TABLE admin_users ADD COLUMN pin_hash VARCHAR(256)"))
             db.session.commit()
+    if 'contact_messages' in tables:
+        cols = {c['name'] for c in inspector.get_columns('contact_messages')}
+        if 'email_notified' not in cols:
+            db.session.execute(text("ALTER TABLE contact_messages ADD COLUMN email_notified BOOLEAN NOT NULL DEFAULT 0"))
+        if 'reply_text' not in cols:
+            db.session.execute(text("ALTER TABLE contact_messages ADD COLUMN reply_text TEXT"))
+        if 'replied_at' not in cols:
+            db.session.execute(text("ALTER TABLE contact_messages ADD COLUMN replied_at DATETIME"))
+        db.session.commit()

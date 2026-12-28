@@ -18,6 +18,7 @@ from app.models import (
 from app.utils.validators import is_valid_email, clean_str
 from app.utils.security import check_rate_limit, hash_ip
 from app.utils.uploads import ALLOWED_EXTENSIONS
+from app.services.mailer import send_contact_notification
 
 public_bp = Blueprint('public', __name__)
 
@@ -236,6 +237,14 @@ def submit_contact():
     )
     db.session.add(entry)
     db.session.commit()
+
+    profile = Profile.query.first()
+    owner_email = profile.email if profile and profile.email else ''
+    notified = send_contact_notification(entry, owner_email)
+    if notified:
+        entry.email_notified = True
+        db.session.commit()
+
     return jsonify({'message': 'Thank you — your message has been sent successfully.'}), 201
 
 

@@ -61,3 +61,11 @@ class Config:
 
     PUBLIC_SITE_URL = os.environ.get('PUBLIC_SITE_URL', 'http://localhost:5173').rstrip('/')
     FLASK_ENV = os.environ.get('FLASK_ENV', 'development')
+
+    # Email notifications (SMTP / Gmail App Password)
+    SMTP_HOST = os.environ.get('SMTP_HOST', 'smtp.gmail.com').strip()
+    SMTP_PORT = int(os.environ.get('SMTP_PORT', '587'))
+    SMTP_USER = os.environ.get('SMTP_USER', '').strip()
+    SMTP_PASSWORD = os.environ.get('SMTP_PASSWORD', '').strip()
+    SMTP_FROM = os.environ.get('SMTP_FROM', '').strip()
+    NOTIFY_EMAIL = os.environ.get('NOTIFY_EMAIL', 'sadaths640@gmail.com').strip()

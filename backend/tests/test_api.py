@@ -9,6 +9,9 @@ from app.services.seed import ensure_default_data
 
 @pytest.fixture
 def app_ctx(tmp_path):
+    from app.utils.security import _RATE_BUCKETS
+    _RATE_BUCKETS.clear()
+
     class TestConfig:
         TESTING = True
         SECRET_KEY = 'test-secret-key-not-for-prod'
@@ -217,3 +220,36 @@ def test_admin_portal_pin_flow(client):
     rm = client.delete('/api/auth/pin', json={'current_password': 'StrongPass!2025'}, headers=new_headers)
     assert rm.status_code == 200
     assert client.get('/api/auth/status').get_json()['pin_required'] is False
+
+
+def test_contact_reply_persists_message(client):
+    good = client.post('/api/contact', json={
+        'name': 'Alex Hiring',
+        'email': 'alex@company.com',
+        'subject': 'AI Engineer Role',
+        'message': 'Interested in discussing our AI engineering team with you.',
+    })
+    assert good.status_code == 201
+
+    headers = login_admin(client)
+    msgs = client.get('/api/admin/messages').get_json()['messages']
+    assert len(msgs) == 1
+    mid = msgs[0]['id']
+
+    rep = client.post(
+        f'/api/admin/messages/{mid}/reply',
+        json={'reply_text': 'Thanks Alex! Happy to connect this week.'},
+        headers=headers,
+    )
+    assert rep.status_code == 200
+    item = rep.get_json()['message_item']
+    assert item['status'] == 'replied'
+    assert item['reply_text'] == 'Thanks Alex! Happy to connect this week.'
+    assert item['replied_at'] is not None
+
+    # Original message MUST remain present in both All and Replied views
+    all_msgs = client.get('/api/admin/messages').get_json()['messages']
+    replied_msgs = client.get('/api/admin/messages?status=replied').get_json()['messages']
+    assert len(all_msgs) == 1
+    assert len(replied_msgs) == 1
+    assert replied_msgs[0]['message'] == 'Interested in discussing our AI engineering team with you.'
